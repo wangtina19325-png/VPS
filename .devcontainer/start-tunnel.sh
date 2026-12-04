@@ -12,7 +12,8 @@ KEY="$(cat "$ROOT/tunnel/vm-key.pub")"
 grep -qxF "$KEY" "$HOME/.ssh/authorized_keys" || echo "$KEY" >> "$HOME/.ssh/authorized_keys"
 echo "authorized_keys lines: $(wc -l < "$HOME/.ssh/authorized_keys")"
 ss -tln 2>/dev/null | grep -E ':(2222|22) ' || echo "WARN: no sshd port listening yet"
+command -v python3 >/dev/null 2>&1 || { echo "python3 missing, installing"; sudo apt-get update -qq && sudo apt-get install -y -qq python3; }
 pkill -f tun_server.py 2>/dev/null || true
 sleep 1
-nohup python3 "$ROOT/tunnel/tun_server.py" >>"$HOME/tunnel-server.log" 2>&1 &
+setsid nohup python3 "$ROOT/tunnel/tun_server.py" >>"$HOME/tunnel-server.log" 2>&1 < /dev/null &
 echo "tun_server launched"
